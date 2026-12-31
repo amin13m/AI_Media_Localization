@@ -1,0 +1,196 @@
+# =============================================================================
+# AI Media Localization Engine - repository .gitignore
+#
+# Principle: commit source, tests, docs, examples and reusable agent tooling;
+# never commit generated media, model weights, environments, logs, runtime
+# state, secrets or machine-specific configuration.
+#
+# Agent configuration directories (.agents/, .github/, .opencode/, .claude/,
+# AGENTS.md, ...) are intentionally NOT ignored.
+# =============================================================================
+
+# ----------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+develop-eggs/
+downloads/
+wheels/
+*.egg
+.installed.cfg
+
+# Virtual environments and interpreter state
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Test, type-check and lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.pyre/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+nosetests.xml
+*.cover
+
+# ----------------------------------------------------------------- AI / ML
+# Model weights, checkpoints and downloaded model repositories
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.pb
+*.tflite
+*.gguf
+*.ggml
+# Leading slash: only a top-level models/ directory, so that source packages
+# such as subsystems/tts/src/models/ are NOT ignored.
+/models/
+model_cache.json
+/coqui-ai-TTS/
+/model_cache/
+/huggingface/
+/torch_cache/
+
+# Temporary inference outputs, embeddings and training artifacts
+/embeddings/
+*.npy
+*.npz
+*.faiss
+/wandb/
+/mlruns/
+/lightning_logs/
+
+# ----------------------------------------------------------------- Audio / video
+# Generated audio/video, temporary chunks and media datasets. None of these
+# formats are tracked as source; tests synthesize their own media in temp dirs.
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.opus
+*.aac
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.wmv
+*.flv
+*.m4v
+*.mpg
+*.mpeg
+*.ts
+*.m2ts
+*.srt
+!examples/**/*.srt
+
+# ----------------------------------------------------------------- OCR / images
+# No images are tracked; OCR inputs, debug crops and generated images are local.
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.gif
+**/ocr_orientation_debug/
+**/debug/
+*.ocr_cache
+
+# ----------------------------------------------------------------- Runtime state
+# Engine-owned runtime directories (defaults: outputs/, logs/, inputs/)
+/outputs/
+/logs/
+/inputs/
+**/outputs/
+**/logs/
+*_report.json
+*.tmp
+*.part
+*.bak
+~$*
+*.swp
+*.swo
+
+# Wrapped project runtime folders (mirrors nested .gitignore files)
+subsystems/translation/input/
+subsystems/translation/output/
+subsystems/translation/debug/
+subsystems/tts/input/
+subsystems/tts/output/
+subsystems/tts/temp/
+subsystems/tts/checkpoint/
+subsystems/tts/failed/
+subsystems/tts/models/
+subsystems/tts/voices/
+subsystems/tts/f5env/
+subsystems/tts/env_xtts/
+subsystems/tts/indextts_env/
+subsystems/tts/coqui-ai-TTS/
+subsystems/ocr/input/
+subsystems/ocr/output/
+subsystems/ocr/models/
+subsystems/ocr/.venv/
+
+# ----------------------------------------------------------------- Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+/secrets/
+/credentials/
+*.token
+auth.json
+netrc
+_netrc
+# Local configuration overrides
+configs/*.local.yaml
+configs/*.local.yml
+
+# ----------------------------------------------------------------- Archives / state
+*.zip
+*.tar
+*.tgz
+*.gz
+*.7z
+*.rar
+*.sqlite
+*.sqlite3
+*.db
+*.pkl
+*.pickle
+
+# ----------------------------------------------------------------- Dev tools / OS
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+Desktop.ini
+.directory
+*.log

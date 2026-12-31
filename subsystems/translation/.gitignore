@@ -1,0 +1,27 @@
+# Translation subsystem (SRT -> Persian) local rules.
+# Committed: config.py, main.py, modules/, prompts/, requirements.txt, README.md.
+# Ignored: virtual environments, secrets, runtime inputs/outputs and caches.
+
+__pycache__/
+*.py[cod]
+/.venv/
+/venv/
+/env/
+/ENV/
+.env
+.env.*
+!.env.example
+/model_cache.json
+/input/
+/output/
+/debug/
+/logs/
+*.log
+*.wav
+*.mp3
+*.mp4
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/

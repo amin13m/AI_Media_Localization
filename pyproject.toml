@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-media-localization-engine"
+version = "1.0.0"
+description = "A modular Python-based AI media localization engine integrating subtitle translation, text-to-speech generation, and OCR through reusable adapters, checkpoint-aware workflows, and automated testing."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Amin Mohseni" }]
+dependencies = ["PyYAML>=6.0"]
+
+[project.urls]
+Repository = "https://github.com/amin13m/AI_Media_Localization"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["engine*"]

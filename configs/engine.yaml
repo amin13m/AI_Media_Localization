@@ -1,0 +1,52 @@
+# AI Media Localization Engine - default configuration.
+# Relative paths are resolved against the engine directory (the parent of configs/).
+# Environment overrides: AMLE_CONFIG, AMLE_OUTPUTS_DIR, AMLE_LOGS_DIR,
+# AMLE_TRANSLATION_PROJECT, AMLE_TTS_PROJECT, AMLE_OCR_PROJECT.
+
+paths:
+  outputs_dir: outputs
+  logs_dir: logs
+  default_input_dir: inputs
+  translation_project: "subsystems/translation"   # SRT -> Persian translation (Ollama)
+  tts_project: "subsystems/tts"                   # Persian TTS
+  ocr_project: "subsystems/ocr"                   # multilingual OCR (optional stage)
+
+# Stage toggles. CLI flags --ocr/--no-ocr, --translation/--no-translation and
+# --voice/--no-voice override these for a single run.
+stages:
+  ocr: true
+  translation: true
+  voice: true
+
+translation:
+  # null = use the str to dub project's own Chunker default (20 lines per chunk).
+  # The project's config.CHUNK_LINES=10 is defined but never used by its code.
+  chunk_lines: null
+  # Engine-level attempts for a chunk when TranslationService.translate_chunk()
+  # returns False (the translator request failed). Each attempt already performs
+  # the project's internal MAX_RETRY=3 quality-retry loop.
+  max_chunk_attempts: 2
+  # Verify that Ollama is reachable and the configured model is installed before
+  # starting (GET <ollama host>/api/tags). Never installs or downloads anything.
+  preflight: true
+
+tts:
+  # Passed to tts_py Config.load() (resolved against the TTS project directory).
+  config_file: config/config.yaml
+  # null = voices.yaml "default" voice. Otherwise a key under voices.yaml "voices".
+  voice: null
+  # null = use tts.engine from tts_py/config/config.yaml. Overrides: f5 | xtts | mana | vits_fa
+  engine_override: null
+  # Concatenate per-cue segments into audio/final_voiceover.wav (tts_py Merger + ffmpeg).
+  merge_final: true
+
+ocr:
+  # null = image_tagging config.ROTATIONS ([0, 90, 180, 270]). Allowed: 0, 90, 180, 270.
+  rotations: null
+  # null = image_tagging config.REUSE_EXISTING_DEBUG_CROPS (true). When false, every
+  # run performs fresh text-region detection for the image.
+  reuse_existing_crops: null
+
+logging:
+  level: INFO
+  console: true

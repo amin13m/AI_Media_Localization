@@ -1,0 +1,21 @@
+{
+    "Nmap": "Nmap",
+    "Wireshark": "Wireshark",
+    "Burp Suite": "Burp Suite",
+    "Metasploit": "Metasploit",
+    "Terminal": "ترمینال",
+    "Command Prompt": "Command Prompt",
+    "PowerShell": "PowerShell",
+    "scan": "اسکن",
+    "scanning": "اسکن",
+    "target": "هدف",
+    "port": "پورت",
+    "service": "سرویس",
+    "host": "میزبان",
+    "payload": "پی‌لود",
+    "shell": "شل",
+    "firewall": "فایروال",
+    "exploit": "اکسپلویت",
+    "enumeration": "شناسایی",
+    "network": "شبکه"
+}

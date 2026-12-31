@@ -1,0 +1,7 @@
+1
+00:00:00,500 --> 00:00:03,000
+Hello and welcome to this lesson.
+
+2
+00:00:03,500 --> 00:00:06,000
+Today we will learn something new.

@@ -1,0 +1,21 @@
+# AI Media Localization Engine - direct runtime dependency
+PyYAML>=6.0
+
+# The stage adapters reuse the three wrapped projects' own dependencies and
+# models; nothing is installed or downloaded automatically by the engine.
+#
+# Translation stage ("str to dub" project, run with the interpreter that has):
+#   pysrt, requests            + a running Ollama server with the model configured
+#                                in str to dub/config.py (MODEL = "qwen2.5:14b")
+#
+# Voice stage ("tts_py" project, e.g. tts_py/f5env):
+#   torch, torchaudio + torchcodec, TTS (coqui-ai-TTS), rapidfuzz, soundfile,
+#   openai-whisper, numpy, PyYAML, requests   + ffmpeg available on PATH
+#   + the model files referenced by tts_py/config/config.yaml
+#
+# OCR stage ("image_tagging" project):
+#   opencv-python, paddleocr (paddlepaddle), numpy  + the model assets under
+#   image_tagging/models (PP-OCRv6 det/rec/textline_ori + bundled Tesseract fas)
+#
+# Tests use the standard library (unittest) plus PyYAML only:
+#   python -m unittest discover -s tests -v

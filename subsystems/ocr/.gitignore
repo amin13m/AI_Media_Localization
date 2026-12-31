@@ -1,0 +1,34 @@
+# OCR subsystem local rules.
+# Committed: main.py, config.py, engines/, test/ (original developer scripts), README.md.
+# Ignored: virtual environments, model assets, image datasets and all runtime
+# OCR outputs / debug images / logs.
+
+__pycache__/
+*.py[cod]
+/.venv/
+/venv/
+/env/
+/ENV/
+/models/
+/input/
+/output/
+/debug/
+/logs/
+**/ocr_orientation_debug/
+*.log
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.gif
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/

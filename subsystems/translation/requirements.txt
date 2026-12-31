@@ -1,0 +1,6 @@
+google-genai
+python-dotenv
+pysrt
+edge-tts
+tqdm
+requests

@@ -1,0 +1,45 @@
+# TTS subsystem local rules.
+# Committed: main.py, src/, config/, requirements/, README.md, run.bat.
+# Ignored: environments, vendored TTS checkout, model weights, reference voice
+# audio, runtime folders (input/output/temp/checkpoint/logs/failed) and caches.
+#
+# Directory rules use a leading slash so they only apply to this subsystem's
+# root: "models/" without a slash would also ignore the source package
+# src/models/ (Episode, Section, Voice).
+
+__pycache__/
+*.py[cod]
+/f5env/
+/env_xtts/
+/indextts_env/
+/.venv/
+/venv/
+/env/
+/ENV/
+/coqui-ai-TTS/
+/models/
+/voices/
+/input/
+/output/
+/temp/
+/checkpoint/
+/failed/
+/logs/
+*.log
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.wav
+*.mp3
+*.flac
+*.mp4
+*.mkv
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/

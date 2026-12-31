@@ -5,8 +5,8 @@ JsonQueue, Merger, Chunker, convert_audio) are the project's real code.  Only
 the model-dependent classes (EngineFactory, QualityManager, SectionProcessor's
 duration probe) are replaced through the adapter's documented
 ``module_overrides`` seam, because the model stack is not installed in the
-base test interpreter.  These tests are skipped when the tts_py project or
-ffmpeg is unavailable.
+base test interpreter.  These tests are skipped when the tts_py project, ffmpeg or an
+importable torch (a CPU wheel is enough; no model is loaded) is unavailable.
 """
 from __future__ import annotations
 

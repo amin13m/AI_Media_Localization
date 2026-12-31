@@ -43,7 +43,7 @@ HAVE_REQUESTS = importlib.util.find_spec("requests") is not None
 HAVE_FFMPEG = shutil.which("ffmpeg") is not None
 HAVE_STR_TO_DUB = STR_TO_DUB_DIR.is_dir() and HAVE_PYSRT and HAVE_REQUESTS
 HAVE_TTS_PY = TTS_PY_DIR.is_dir()
-HAVE_LIGHT_TTS = HAVE_TTS_PY and HAVE_FFMPEG
+HAVE_LIGHT_TTS = HAVE_TTS_PY and HAVE_FFMPEG and importlib.util.find_spec("torch") is not None
 
 from engine.adapters.base import BaseOcrAdapter, BaseTranslationAdapter, BaseTtsAdapter  # noqa: E402
 from engine.config.settings import (  # noqa: E402

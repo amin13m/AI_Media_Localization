@@ -20,10 +20,16 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install engine dependency and ffmpeg
+      - name: Install engine, light subsystem test dependencies and ffmpeg
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          # Light dependencies used by the real-subsystem tests: pysrt + requests
+          # for the translation modules and a CPU-only torch wheel because the
+          # wrapped TTS package imports torch at import time. No models are
+          # downloaded and no TTS/OCR model stack is installed.
+          python -m pip install pysrt requests
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 

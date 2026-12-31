@@ -67,8 +67,9 @@ Requirements:
 - Python 3.11 (tested with 3.11.6; 3.10+ syntax is used).
 - `PyYAML>=6.0` — the engine's only third-party runtime dependency.
 - For real stage runs: the stage-specific dependencies and external tools described in
-  [§4](#4-subsystem-environments-and-assets). Automated tests need only `PyYAML` and
-  `ffmpeg` on `PATH` (the TTS real-light-modules tests skip without ffmpeg).
+  [§4](#4-subsystem-environments-and-assets). For the automated suite: `PyYAML` is enough
+  for 95 tests; the 19 real-subsystem tests also run when `pysrt` + `requests` and
+  `ffmpeg` + importable `torch` are present (no model loaded) and are skipped otherwise.
 
 ```powershell
 # from the repository root (Windows PowerShell)
@@ -78,8 +79,9 @@ python -m pip install -r requirements.txt
 ```
 
 On Linux/macOS the commands are the same with `.venv/bin/activate`; the code uses
-`pathlib` and `os.replace`, but the test suite was only run on Windows (see
-[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
+`pathlib` and `os.replace`. The automated suite and repository checks run on both Windows
+and Linux (Ubuntu in GitHub Actions, Python 3.11); real model runs were only performed on
+Windows and macOS is untested (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
 
 Environment variables read by the engine (copy `.env.example` as a reference; the engine
 does not load `.env` files itself, set them in your shell):
@@ -101,7 +103,7 @@ YAML are rejected (`CONFIG_UNKNOWN_KEY`); see [WORKFLOW.md §4](WORKFLOW.md#4-co
 ## 3. First run and smoke check
 
 ```powershell
-# 1) Automated suite — needs only PyYAML (+ ffmpeg for the TTS light tests)
+# 1) Automated suite — PyYAML only; real-subsystem tests need extra light deps (see §2)
 python -X utf8 -m unittest discover -s tests -v
 
 # 2) Query commands work without any model
@@ -275,6 +277,7 @@ Update the workflow/adapter, the tests that assert it, and the corresponding tab
 | `scripts/collect_metrics.py` | Reproducible source/documentation metrics (files, physical/source/logical lines, classes, functions, packages, modules) using `ast` + `tokenize` | stdlib |
 | `scripts/measure_coverage.py` | Approximate line coverage of `engine/` + `main.py` while running the unittest suite (`trace` + `co_lines`) | stdlib |
 | `scripts/check_repo.py` | Repository hygiene: blocks secrets/large binaries/tracked runtime artifacts, verifies required files and gitignore behaviour, validates relative Markdown links with `--links` | stdlib |
+| `.github/workflows/tests.yml` | CI on `ubuntu-latest` / Python 3.11: installs `PyYAML`, `pysrt`, `requests`, CPU-only `torch` and `ffmpeg`, runs `check_repo.py --links` and the full `unittest` suite | GitHub Actions |
 
 Agent-specific instructions and reusable prompts live in [`.agents/`](../.agents/README.md)
 and [`AGENTS.md`](../AGENTS.md); they are documentation/tooling only and do not run as part

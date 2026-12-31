@@ -18,8 +18,10 @@ verification are measured, and what is *not* verified.
 ## 1. Quick commands
 
 The suite uses only the Python standard library (`unittest`) plus `PyYAML` for the engine
-configuration tests. `pytest` is not required and is not installed in the reference
-environment.
+configuration tests; 95 tests need nothing else. The 19 real-subsystem tests need optional
+light packages and skip cleanly when absent: `pysrt` + `requests` (translation module test)
+and `ffmpeg` on `PATH` + importable `torch` (TTS light-module tests; no model is loaded).
+`pytest` is not required and is not installed in the reference environment.
 
 ```powershell
 # from the repository root
@@ -81,10 +83,12 @@ The tests deliberately avoid loading models, calling Ollama, or touching the net
 Guards in `tests/helpers.py` compute subsystem directories from the repository
 (`subsystems/translation`, `subsystems/tts`, `subsystems/ocr`) and fall back to sibling
 checkouts when the engine directory is used outside this repository. `HAVE_STR_TO_DUB`
-requires `pysrt` and `requests`; `HAVE_LIGHT_TTS` requires `ffmpeg`; the OCR preflight test
-runs whenever `cv2`/`paddleocr` are absent. When a guard is false the corresponding tests
-are **skipped** (reported as `skipped` in the unittest summary) rather than silently passing.
-In the reference environment none were skipped.
+requires `pysrt` and `requests`; `HAVE_LIGHT_TTS` requires `ffmpeg` and an importable
+`torch` (the wrapped TTS package imports torch at import time; a CPU wheel suffices and no
+model is loaded); the OCR preflight test runs whenever `cv2`/`paddleocr` are absent. When a
+guard is false the corresponding tests are **skipped** (reported as `skipped` in the unittest
+summary) rather than silently passing. In the reference environment and in CI none were
+skipped.
 
 No test downloads models, installs packages, or writes into `subsystems/`: assertions in
 the adapter suites check that no files are left in the subsystem directories, and all
@@ -108,12 +112,14 @@ python -X utf8 -m unittest tests.test_workflows.ResumeAndForceTests -v
 
 The real-project tests are the ones marked with the guards above. To execute the real
 translation-module test, run the suite with an interpreter that has `pysrt` and `requests`.
-To execute the TTS real-light-modules tests, run with an interpreter that has `PyYAML` and
-`ffmpeg` on `PATH` (the base interpreter in the reference environment satisfied both; the
-TTS model stack is not needed because the model classes are overridden). The OCR preflight
-test expects the OCR native dependencies to be **missing** in the test interpreter; if
-`cv2` and `paddleocr` are installed it skips itself (it only asserts the missing-dependency
-path).
+To execute the TTS real-light-modules tests, run with an interpreter that has `PyYAML`,
+`ffmpeg` on `PATH` and an importable `torch` (the base interpreter in the reference
+environment satisfied all three; a CPU-only torch wheel suffices and the TTS model stack is
+not needed because the model classes are overridden). The CI workflow installs `PyYAML`,
+`pysrt`, `requests`, a CPU-only `torch` wheel and `ffmpeg` so all 114 tests execute on
+Ubuntu as well. The OCR preflight test expects the OCR native dependencies to be **missing**
+in the test interpreter; if `cv2` and `paddleocr` are installed it skips itself (it only
+asserts the missing-dependency path).
 
 Real model execution is not part of `unittest`; it is documented as operator recipes in
 [WORKFLOW.md §8](WORKFLOW.md#8-recipes-real-runs) and its recorded results are in
@@ -161,8 +167,9 @@ Last verified in the published repository layout on 2026-12-31:
 
 | Command | Result |
 |---|---|
-| `python -X utf8 -m unittest discover -s tests -v` | **Ran 114 tests — OK** (0 failures, 0 errors, 0 skipped; ~14.6-14.9 s across runs) |
-| `python -X utf8 scripts/measure_coverage.py` | 114 tests OK under trace; **62.1 %** approximate line coverage |
+| `python -X utf8 -m unittest discover -s tests -v` (Windows, Python 3.11.6) | **Ran 114 tests — OK** (0 failures, 0 errors, 0 skipped; 14.6–15.6 s across runs) |
+| GitHub Actions `.github/workflows/tests.yml` (Ubuntu, Python 3.11.18, commit `9434047`) | `check_repo.py --links` OK; **Ran 114 tests in 6.443s — OK** (0 failures, 0 errors, 0 skipped) — run `52988221352` |
+| `python -X utf8 scripts/measure_coverage.py` | 114 tests OK under trace; **62.1 %** approximate line coverage (Windows) |
 | `python -X utf8 scripts/collect_metrics.py` | source and documentation metrics (see [PROJECT_METRICS.md](PROJECT_METRICS.md)) |
 | `python -X utf8 scripts/check_repo.py --links` | repository hygiene and relative-link checks |
 
@@ -179,7 +186,7 @@ The real-run evidence (translation, voice, OCR dependency failure) is summarised
 | Voice with real project + XTTS + Whisper + ffmpeg | **Verified end-to-end** (2/2 segments, exact sequential merge duration, job `completed_with_warnings` with 8 surfaced quality warnings) | [TEST_REPORT.md §5.2](TEST_REPORT.md#52-voice-tts_py--xtts--whisper--ffmpeg-via-the-separate-tts-interpreter-reusing-the-translation-checkpoint) |
 | OCR with real project | **Not verified for a successful extraction** in the reference environment; dependency-failure path verified and seam/contract tests pass | [TEST_REPORT.md §5.3](TEST_REPORT.md#53-ocr-attempt-with-the-reference-interpreter-image_tagging) |
 | Interpreter-mismatch negative path | **Verified** (`TRANSLATION_DEPENDENCY_MISSING`, voice skipped) | [TEST_REPORT.md §5.4](TEST_REPORT.md#54-negative-path-check-running-translation-under-the-tts-interpreter) |
-| Unit/integration paths not requiring models | **Verified by the 114-test suite** | §2–§3 above |
+| Unit/integration paths not requiring models | **Verified by the 114-test suite** on Windows and in GitHub Actions on Ubuntu | §2–§3 above, §6 baseline |
 
 The verified boundary matters: the published repository can be tested fully without models
 (114 tests), but the real runs in `TEST_REPORT.md` were executed in the development
@@ -211,9 +218,14 @@ environment with models and interpreters that are not part of the repository.
 - **No performance benchmarking** of translation/TTS/OCR latency beyond the single
   wall-clock measurements in `TEST_REPORT.md` (one 2-cue input on a specific machine;
   not a benchmark).
-- Skipped real-project tests in environments without the light dependencies or ffmpeg will
-  reduce the executed count; check the `skipped` count in the unittest summary before
-  comparing results.
+- **Linux vs Windows:** the automated suite and repository/link checks pass on both Windows
+  and Ubuntu (GitHub Actions, Python 3.11.18). Real model runs (Ollama translation, XTTS
+  voice, OCR) were performed only on Windows, and macOS was not tested at all.
+- Skipped real-project tests in environments without the light dependencies (`pysrt` +
+  `requests`; `ffmpeg` + importable `torch`) will reduce the executed count; check the
+  `skipped` count in the unittest summary before comparing results. The first CI run on
+  commit `93de904` failed for exactly this reason (torch was not installed); the workflow
+  now installs the light dependencies.
 
 ---
 

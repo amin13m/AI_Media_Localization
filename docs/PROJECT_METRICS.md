@@ -46,6 +46,7 @@ fabricated.
 | Other relevant tools | `ffmpeg 8.1.2` on `PATH` (used by 17 real-light TTS adapter tests and by the real voice stage); `pysrt`, `requests`, `torch`, `edge-tts` present in the main interpreter |
 | Tools **not** installed / not used | `pytest`, `coverage.py`, `ruff`, `mypy`, `pre-commit`, `gh`; no packages were installed to produce these metrics |
 | Real-model environment (for §9) | Ollama + `qwen2.5:14b`, a separate TTS virtual environment (XTTS v2, Whisper `small`, torch/TTS stack), RTX 3060 6 GB |
+| CI environment (automated suite + repository checks only) | GitHub Actions `ubuntu-latest`, Python 3.11.18, PyYAML, `pysrt`, `requests`, CPU-only `torch` wheel, `ffmpeg`; no real models or OCR stack |
 
 All metric scripts use the Python standard library only (`ast`, `tokenize`, `trace`,
 `http.server`, `unittest`), so the numbers can be reproduced without installing anything
@@ -225,7 +226,7 @@ or a local HTTP test server. No test loads a TTS/Whisper/OCR model or calls Olla
 | Engine runtime third-party dependencies | 1 | `PyYAML>=6.0` (declared in `requirements.txt` and `pyproject.toml`) |
 | Subsystem packages / modules | 8 / 70 | Vendored upstream code (counted excluding model/output directories) |
 | Automated tests | 114 | 70 unit-style + 44 integration; 0 skipped in the reference environment |
-| Markdown files measured | 23 | 7,260 lines (see §8) |
+| Markdown files measured | 23 | 7,325 lines (see §8) |
 
 ## 8. Documentation metrics
 
@@ -233,13 +234,13 @@ Physical line counts of Markdown files selected by `collect_metrics.py`:
 
 | Documentation group | Files | Lines |
 |---|---:|---:|
-| Root docs (`README.md`, `AGENTS.md`) | 2 | 1,156 |
-| `docs/*.md` (this directory) | 8 | 3,019 |
+| Root docs (`README.md`, `AGENTS.md`) | 2 | 1,173 |
+| `docs/*.md` (this directory) | 8 | 3,061 |
 | Vendored subsystem READMEs (`subsystems/README.md` + one per subsystem) | 4 | 2,684 |
-| Agent docs (`.agents/**/*.md`) | 8 | 363 |
+| Agent docs (`.agents/**/*.md`) | 8 | 369 |
 | Examples (`examples/*.md`) | 1 | 38 |
 | Scripts (`scripts/*.md`) | 0 | 0 |
-| **Total measured Markdown** | **23** | **7,260** |
+| **Total measured Markdown** | **23** | **7,325** |
 
 Additional documentation-like tracked files **not** included in the Markdown metrics
 because of where they live: `.github/copilot-instructions.md`,
@@ -254,12 +255,13 @@ documentation is `README.md`, `AGENTS.md`, `docs/*.md`, `.agents/**/*.md` and
 
 | Check | Result | Source of truth |
 |---|---|---|
-| `python -X utf8 -m unittest discover -s tests -v` | **Ran 114 tests — OK**; 0 failures, 0 errors, 0 skipped; 14.626 s in the final QA run (`TESTING.md` records the baseline as ~14.6–14.9 s across runs) | [TEST_REPORT.md §3](TEST_REPORT.md#3-automated-test-suite), [TESTING.md §6](TESTING.md#6-current-baseline) |
-| `python -X utf8 scripts/measure_coverage.py` | 114 tests run, 0 failures/errors/skipped, 31.42 s under trace; **2,357 / 3,794 executable lines = 62.1 %** approximate line coverage (`engine/**/*.py` + `main.py`) | [TEST_REPORT.md §7](TEST_REPORT.md#7-coverage-measurement) |
+| `python -X utf8 -m unittest discover -s tests -v` (Windows, Python 3.11.6) | **Ran 114 tests — OK**; 0 failures, 0 errors, 0 skipped; 14.6–15.6 s across runs (14.626 s in the final pre-CI QA run; 15.585 s after the `torch` guard was added) | [TEST_REPORT.md §3](TEST_REPORT.md#3-automated-test-suite), [TESTING.md §6](TESTING.md#6-current-baseline) |
+| GitHub Actions `.github/workflows/tests.yml` (Ubuntu, Python 3.11.18, commit `9434047`) | `check_repo.py --links` OK; **Ran 114 tests in 6.443s — OK**, 0 failures, 0 errors, 0 skipped — run `52988221352` | [TEST_REPORT.md §3](TEST_REPORT.md#3-automated-test-suite) |
+| `python -X utf8 scripts/measure_coverage.py` (Windows) | 114 tests run, 0 failures/errors/skipped, 31.42 s under trace; **2,357 / 3,794 executable lines = 62.1 %** approximate line coverage (`engine/**/*.py` + `main.py`) | [TEST_REPORT.md §7](TEST_REPORT.md#7-coverage-measurement) |
 | Real translation run (2-cue smoke SRT, real `str to dub` + Ollama `qwen2.5:14b`) | Completed, exit 0, ~41 s, 2/2 cues translated to Persian, cue indices/timestamps preserved | [TEST_REPORT.md §5.1](TEST_REPORT.md#51-translation-str-to-dub--ollama-qwen2514b) |
 | Real voice run (real `tts_py` + XTTS + Whisper + ffmpeg, reusing the translation checkpoint) | Ran end-to-end, exit 0, job `completed_with_warnings`; 2/2 segments (4.960 s, 6.827 s), sequential `final_voiceover.wav` 11.787 s (exact sum), 8 upstream quality warnings surfaced | [TEST_REPORT.md §5.2](TEST_REPORT.md#52-voice-tts_py--xtts--whisper--ffmpeg-via-the-separate-tts-interpreter-reusing-the-translation-checkpoint) |
 | OCR real run | **Not verified for success**; dependency-failure path verified (`OCR_DEPENDENCY_MISSING`, exit 1, report written) | [TEST_REPORT.md §5.3](TEST_REPORT.md#53-ocr-attempt-with-the-reference-interpreter-image_tagging) |
-| Repository hygiene and links | `python -X utf8 scripts/check_repo.py --links` — see final QA output; the command is run before commit | `scripts/check_repo.py` |
+| Repository hygiene and links | `python -X utf8 scripts/check_repo.py --links` — OK locally on Windows and in the Ubuntu CI run (`164` candidate files, `41` required files, `59` ignore expectations, `266` Markdown links at that commit) | `scripts/check_repo.py`, CI run `52988221352` |
 
 Per-file coverage: `engine/core/reporting.py` 91.1 %, `main.py` 79.2 %,
 `engine/workflows/voice_generation.py` 79.2 %, `engine/adapters/translation_adapter.py`
@@ -298,9 +300,10 @@ only). Coverage is **line coverage only**, measured with stdlib `trace` (not
   documentation line counts include upstream subsystem READMEs; see §8 for the
   breakdown.
 - **Real verification is narrow and stated as such.** 2-cue translation and voice runs
-  succeeded with real models; OCR real success, other TTS engines, Linux/macOS and
-  single-command full-pipeline runs are not verified. Metrics in §9 are single runs on
-  one machine, not benchmarks.
+  succeeded with real models on Windows; OCR real success, other TTS engines, real model
+  runs on Linux/macOS and single-command full-pipeline runs are not verified. The automated
+  suite and repo checks pass on Windows and on Ubuntu in GitHub Actions. Metrics in §9 are
+  single runs on one machine, not benchmarks.
 
 ## 11. Limitations of these metrics
 
@@ -320,14 +323,18 @@ only). Coverage is **line coverage only**, measured with stdlib `trace` (not
    are preserved as-is; `.github/` files are not counted by the docs metric.
 5. **Test classification is manual.** The 70/44 split is by test class and intent, not an
    enforced marker; the "19 real-subsystem tests" count depends on the environment (the
-   translation test skips without `pysrt`/`requests`, TTS light tests skip without
-   `ffmpeg`, the OCR preflight test skips when OCR dependencies are present).
+   translation test skips without `pysrt`/`requests`, TTS light tests skip without `ffmpeg`
+   and an importable `torch`, the OCR preflight test skips when OCR dependencies are
+   present). In the Windows reference environment and in the Ubuntu CI run none were
+   skipped.
 6. **Real-run timings are anecdotal.** One 2-cue input on one Windows machine
    (RTX 3060 6 GB, Python 3.11.6); they are not performance benchmarks and do not
-   generalise to other inputs, models or hardware.
+   generalise to other inputs, models or hardware. The Ubuntu CI run of the same 114 tests
+   took 6.443 s on a GitHub-hosted runner; that is a CI timing, not a benchmark.
 7. **Date distinction.** The assessment reference date is 2026-07-14; metric collection
    happened on 2026-12-31 and the real-run evidence in `TEST_REPORT.md` was collected on
-   2026-12-31 as well. If the repository is modified later, these numbers are historical.
+   2026-12-31 as well (the CI verification of the test suite also ran on 2026-12-31). If
+   the repository is modified later, these numbers are historical.
 
 ## 12. Reproducing the numbers
 

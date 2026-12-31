@@ -9,8 +9,12 @@ python -X utf8 -m unittest discover -s tests -v
 python -X utf8 scripts/measure_coverage.py
 ```
 
-No `pytest`, `coverage.py`, linters or model downloads. The suite requires only
-`PyYAML`; TTS real-light tests also need `ffmpeg` on `PATH` and skip otherwise.
+No `pytest`, `coverage.py`, linters or model downloads. 95 tests require only `PyYAML`.
+The real-subsystem tests need optional light packages and skip cleanly when absent:
+`pysrt` + `requests` (translation module test) and `ffmpeg` on `PATH` + importable `torch`
+(TTS real-light tests; no model is loaded). CI (`.github/workflows/tests.yml`) installs
+`PyYAML`, `pysrt`, `requests`, a CPU-only `torch` wheel and `ffmpeg` so all 114 run on
+Ubuntu.
 
 ## Rules
 
@@ -28,8 +32,10 @@ No `pytest`, `coverage.py`, linters or model downloads. The suite requires only
      `FakeOcrAdapter`.
 4. No network in tests. Ollama preflight tests use a local `http.server` thread.
 5. Guards: real-project tests are skipped via `HAVE_STR_TO_DUB` (needs `pysrt` +
-   `requests`) / `HAVE_LIGHT_TTS` (needs `ffmpeg`); the OCR preflight test skips when
-   `cv2`/`paddleocr` are installed. Report skipped tests honestly; never hide a skip.
+   `requests`) / `HAVE_LIGHT_TTS` (needs `ffmpeg` and an importable `torch`); the OCR
+   preflight test skips when `cv2`/`paddleocr` are installed. Report skipped tests
+   honestly; never hide a skip. In the Windows reference environment and in CI all 114
+   tests execute with 0 skipped.
 6. Timing: do not assert exact wall-clock durations; avoid sleeps (the CLI interrupt test
    may patch state directly rather than sleeping).
 7. Report every test result exactly as produced. If tests fail, fix the cause or report it;

@@ -29,8 +29,9 @@ interpreter that runs it).
    of per-cue TTS segments. Never describe it as synchronized with video or subtitle
    timestamps; keep `audio_timing.synchronized_with_video = false`.
 5. **Do not claim verification you do not have.** OCR success with real images, real
-   `f5`/`mana`/`vits_fa` TTS runs, cross-platform runs and single-interpreter full pipeline
-   runs are unverified (see `docs/KNOWN_LIMITATIONS.md`).
+   `f5`/`mana`/`vits_fa` TTS runs, real model stages on Linux/macOS and single-interpreter
+   full pipeline runs are unverified (see `docs/KNOWN_LIMITATIONS.md`). The 114-test suite
+   and repository checks pass on Windows and on Ubuntu in GitHub Actions.
 6. **No runtime installs/downloads.** The engine checks dependencies and reports stable
    error codes; it never runs `pip`, pulls models or writes into the subsystem directories.
 7. **Never commit secrets or generated artefacts.** No `.env`, keys, tokens, model weights,
@@ -43,7 +44,8 @@ interpreter that runs it).
 ## Commands
 
 ```powershell
-# tests (stdlib unittest only; PyYAML is the only extra dependency)
+# tests (stdlib unittest; PyYAML for 95 tests; real-subsystem tests also use
+# pysrt+requests and ffmpeg+torch when available and skip cleanly otherwise)
 python -X utf8 -m unittest discover -s tests -v
 
 # metrics, approximate coverage, repo hygiene (+ Markdown link check)

@@ -22,7 +22,8 @@ interpreter environments already existed. Nothing was installed or downloaded.
 
 | Check | Result |
 |---|---|
-| Automated tests (published layout, `python -X utf8 -m unittest discover -s tests -v`) | **114 tests, OK** - 0 failures, 0 errors, 0 skipped (~14.6 s in the final QA run) |
+| Automated tests (Windows, published layout, `python -X utf8 -m unittest discover -s tests -v`) | **114 tests, OK** - 0 failures, 0 errors, 0 skipped (14.6-15.6 s across runs) |
+| Automated tests in CI (GitHub Actions, Ubuntu, Python 3.11.18, commit `9434047`) | **114 tests, OK** - 0 failures, 0 errors, 0 skipped in 6.443 s; `check_repo.py --links` OK; run [52988221352](https://github.com/amin13m/AI_Media_Localization/actions/runs/52988221352) |
 | Estimated line coverage (stdlib `trace`, `engine/**/*.py` + `main.py`) | **62.1 %** (2,357 / 3,794 executable lines) — estimate, not branch coverage, see §7 |
 | Translation stage with real `str to dub` + Ollama `qwen2.5:14b` | **Completed** (2/2 cues translated to Persian, ~41 s) |
 | Voice stage with real `tts_py` + XTTS + Whisper + ffmpeg in a separate TTS interpreter | **Ran end-to-end** (2/2 segments, `final_voiceover.wav` merged, ~98 s); stage `warning` because `tts_py`'s own Whisper check rejected every chunk (8 warnings) |
@@ -37,6 +38,7 @@ interpreter environments already existed. Nothing was installed or downloaded.
 | Item | Value |
 |---|---|
 | OS / shell | Windows, PowerShell |
+| CI environment (automated suite and repo checks only) | GitHub Actions `ubuntu-latest`, Python 3.11.18, PyYAML, `pysrt`, `requests`, CPU-only `torch` wheel, `ffmpeg`; no real models, no OCR stack |
 | Main interpreter | Python 3.11.6, PyYAML 6.0.3; had `pysrt`, `requests`, `torch`, `edge-tts`; **no** pytest, cv2, paddleocr, coverage.py, ruff, mypy |
 | TTS interpreter | A separate virtual environment (`f5env`, located outside the repository in the reference workspace) with torch, TTS (coqui), torchcodec, whisper, rapidfuzz, soundfile, PyYAML, requests; **no** `pysrt` |
 | ffmpeg | 8.1.2-full_build, on `PATH` |
@@ -70,9 +72,10 @@ Command:
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-Result in the published repository layout: `Ran 114 tests in 14.626s` - `OK` (final QA run,
-2026-12-31, after all documentation was finalised; earlier full runs took 14.7-14.9 s).
-Per-module breakdown measured earlier in the same layout by running each module separately:
+Result in the published repository layout on Windows: `Ran 114 tests in 14.626s` - `OK`
+(2026-12-31; other full runs in the same layout took 14.7-15.6 s, the later ones including
+the `torch` check in `HAVE_LIGHT_TTS`). Per-module breakdown measured earlier in the same
+layout by running each module separately:
 
 | Test module | Tests | Time | Scope |
 |---|---|---|---|
@@ -92,6 +95,19 @@ workflow/CLI integration tests (end-to-end through `Orchestrator`/CLI with fake 
 adapters). The 19 tests noted above exercise real subsystem code from `subsystems/`; none of
 the 114 tests loads a TTS model, calls Ollama, or needs network access (preflight uses a
 local `http.server`).
+
+**Cross-platform check (GitHub Actions, `ubuntu-latest`, Python 3.11.18).** The first CI
+run on commit `93de904` passed the repository/link checks but failed in the TTS real-light
+tests because the workflow installed only `PyYAML` and `ffmpeg`: the wrapped TTS package
+imports `torch` at import time, and the translation real-module test needs `pysrt` +
+`requests`. The workflow (`.github/workflows/tests.yml`) now installs `pysrt`, `requests` and
+a CPU-only `torch` wheel; `HAVE_LIGHT_TTS` also requires an importable `torch` so the tests
+skip cleanly when it is absent. Re-run on commit `9434047` (run
+[52988221352](https://github.com/amin13m/AI_Media_Localization/actions/runs/52988221352)):
+`check_repo: OK` (164 candidate files, 41 required files, 59 ignore expectations, 266
+Markdown links) and `Ran 114 tests in 6.443s` - `OK`, 0 failures, 0 errors, 0 skipped.
+This verifies the automated suite and repository checks on Linux; it does not exercise real
+models, OCR, or a real voice/translation run on Linux.
 
 ---
 
@@ -329,9 +345,11 @@ evidence log:
    end-to-end run used two invocations with checkpoint reuse instead of one command.
 5. Coverage is an estimate measured with stdlib `trace`; no branch coverage, mutation
    testing, or static type checking was performed (no tools installed).
-6. Real runs were not repeated in the published layout after vendoring; the automated
-   suite was re-run there (114 OK) and the real-run evidence refers to the same source code
-   with paths redirected to the engine's own folders.
+6. Real runs were not repeated in the published layout after vendoring or in CI; the
+   automated suite was re-run there (114 OK on Windows and on Ubuntu) and the real-run
+   evidence refers to the same source code with paths redirected to the engine's own folders.
+7. Real model stages (Ollama translation, XTTS voice, OCR) and the coverage measurement were
+   only run on Windows; Linux coverage/real runs and macOS were not tested.
 
 ---
 

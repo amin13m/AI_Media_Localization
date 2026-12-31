@@ -40,7 +40,7 @@ def _sections() -> list[TtsSection]:
     ]
 
 
-@unittest.skipUnless(HAVE_LIGHT_TTS, "tts_py project or ffmpeg not available")
+@unittest.skipUnless(HAVE_LIGHT_TTS, "tts_py project, ffmpeg or torch not available")
 class TtsAdapterRealLightModulesTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

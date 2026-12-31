@@ -66,7 +66,7 @@ source files are vendored byte-for-byte and are never modified by the engine at 
 
 The project is aimed at reproducible AI-engineering workflows: explicit typed contracts,
 per-stage checkpoints with content fingerprints, artifact validation before reuse,
-structured error codes, deterministic reporting, and a stdlib-only test suite.
+structured error codes, deterministic reporting, and a standard-library `unittest` suite.
 
 > **Scope note:** `audio/final_voiceover.wav` is a **sequential concatenation** of the
 > per-cue TTS segments. It is **not synchronized** with subtitle timestamps or with any
@@ -105,7 +105,7 @@ assessment reference date recorded by the metrics tooling is 2026-07-14).
 | OCR stage | Adapter, contract tests and dependency-failure path verified; **successful real OCR extraction is not verified** (missing `cv2`/`paddleocr` and model assets) | [TEST_REPORT.md §5.3](docs/TEST_REPORT.md#53-ocr-attempt-with-the-reference-interpreter-image_tagging) |
 | Audio/video synchronization | **Not implemented** — sequential concatenation only | [KNOWN_LIMITATIONS.md §1](docs/KNOWN_LIMITATIONS.md#1-media-audio-and-synchronization) |
 | Models, voices, OCR assets, environments | **Not included** in the repository | [KNOWN_LIMITATIONS.md §4](docs/KNOWN_LIMITATIONS.md#4-assets-models-and-voices-not-included) |
-| Cross-platform (Linux/macOS) | Not verified; the GitHub Actions workflow is configured but its first run happens after publication | [TESTING.md §8](docs/TESTING.md#8-verification-limitations) |
+| Automated suite on Linux | **Passes in GitHub Actions** (Ubuntu, Python 3.11.18: 114 tests OK, 0 skipped, repository + link checks OK); real model runs verified on Windows only; macOS untested | [TESTING.md §6](docs/TESTING.md#6-current-baseline), [TESTING.md §8](docs/TESTING.md#8-verification-limitations) |
 
 ---
 
@@ -291,9 +291,12 @@ See [subsystems/README.md](subsystems/README.md) and
 | **TTS stack** (`torch`, `torchaudio` + `torchcodec`, `TTS`, `rapidfuzz`, `soundfile`, `openai-whisper`, `numpy`, `requests`, `PyYAML`) and XTTS v2 model files + a reference voice WAV | Real voice stage | In the interpreter that runs `main.py`; XTTS/Whisper add significant runtime and GPU/CPU needs |
 | **OCR stack** (`cv2`, `paddleocr` + PaddlePaddle, `numpy`, `PyYAML`) and model assets under `subsystems/ocr/models/` | Real OCR stage | Not present in the reference environment; see [DEVELOPMENT.md §4](docs/DEVELOPMENT.md#4-subsystem-environments-and-assets) |
 
-The **automated test suite needs only PyYAML** (plus `ffmpeg` on `PATH` for the 17
-TTS real-light-modules tests; they skip if ffmpeg is absent). No models, GPU, network or
-Ollama are needed for the tests.
+The **engine and the automated suite need only PyYAML** for the 95 tests that use fakes or
+PyYAML alone. The 19 real-subsystem tests need optional light packages and **skip cleanly**
+when they are absent: `pysrt` + `requests` (1 translation test), and `ffmpeg` on `PATH` plus
+an importable `torch` (17 TTS light-module tests — a CPU wheel is enough; no model is
+loaded). No models, GPU, network or Ollama are needed for any test. The CI workflow installs
+`PyYAML`, `pysrt`, `requests`, a CPU-only `torch` wheel and `ffmpeg` so all 114 run there.
 
 ---
 
@@ -319,7 +322,8 @@ python -X utf8 main.py run --help
 ```
 
 On Linux/macOS activate with `.venv/bin/activate` and run `python -X utf8 ...` the same
-way; the suite was developed and verified on Windows only (see
+way. The suite is verified on Windows and on Linux (GitHub Actions, Ubuntu); real model
+runs were performed on Windows only and macOS is untested (see
 [Known Limitations](#28-known-limitations)).
 
 For real stages, supply the corresponding environment, models and assets as described in
@@ -745,15 +749,22 @@ The engine does not call the subsystem CLIs; it uses their Python interfaces in-
 
 ## 21. Testing
 
-The suite uses only the Python standard library (`unittest`) plus PyYAML. `pytest` is not
-required.
+The suite uses only the Python standard library (`unittest`) plus PyYAML; 95 tests use fakes
+or PyYAML only. The 19 real-subsystem tests additionally need `pysrt` + `requests` (1
+translation module test) and `ffmpeg` + importable `torch` (17 TTS light-module tests; no
+model loaded), and skip cleanly when those are missing. `pytest` is not required.
 
 ```powershell
 python -X utf8 -m unittest discover -s tests -v
 ```
 
-**Current baseline in this repository layout (2026-12-31):** `Ran 114 tests` — **OK**,
-0 failures, 0 errors, 0 skipped (about 14.6 s).
+**Current baseline:**
+
+- Windows reference environment (2026-12-31): `Ran 114 tests` — **OK**, 0 failures, 0 errors,
+  0 skipped (14.6–15.6 s across runs).
+- GitHub Actions, Ubuntu, Python 3.11.18 (run for commit `9434047`, 2026-12-31):
+  `Ran 114 tests in 6.443s` — **OK**, 0 failures, 0 errors, 0 skipped; `check_repo.py --links`
+  passed as well.
 
 | Test module | Tests | Kind | Focus |
 |---|---:|---|---|
@@ -815,7 +826,8 @@ Full details, artifacts inspected and environment: [docs/TEST_REPORT.md](docs/TE
 
 | Verification | Result |
 |---|---|
-| Automated suite (this repository layout) | **114 tests OK** — 0 failures, 0 errors, 0 skipped |
+| Automated suite (Windows, this repository layout) | **114 tests OK** — 0 failures, 0 errors, 0 skipped |
+| Automated suite on Linux (GitHub Actions, Ubuntu, Python 3.11.18, commit `9434047`) | **114 tests OK** — 0 failures, 0 errors, 0 skipped in 6.443 s; `check_repo.py --links` OK. Real model stages were not run on Linux |
 | Translation with real `str to dub` + Ollama `qwen2.5:14b` | **Completed.** 2-cue smoke SRT translated to Persian in ~41 s; exit `0`; cue indices and timestamps unchanged; target SRT validated |
 | Voice with real `tts_py` + XTTS + Whisper + ffmpeg | **Ran end-to-end.** 2/2 segments generated (4.960 s and 6.827 s), sequential merge to `final_voiceover.wav` (11.787 s, exact duration sum), exit `0`, job `completed_with_warnings` because of 8 upstream Whisper-similarity warnings (51–75 % < 85, after which `tts_py` reused the last audio) |
 | OCR with real `image_tagging` | **Not verified for a successful extraction.** The reference interpreter lacked `cv2` and `paddleocr`; the run failed fast with `OCR_DEPENDENCY_MISSING`, exit `1`, report written. Nothing was installed |
@@ -858,12 +870,12 @@ top-level `MediaLocalizationWorkflow`, 114 automated tests (70 unit-style + 44
 workflow/CLI integration), 62.1 % estimated line coverage, and 1 third-party engine
 dependency (`PyYAML`; subsystem stage dependencies vary by stage).
 
-**Documentation:** 23 Markdown files / 7,260 lines
+**Documentation:** 23 Markdown files / 7,325 lines
 measured by the metrics tool — root docs (`README.md`, `AGENTS.md`) 2
-files / 1,156 lines; `docs/*.md` 8 files /
-3,019 lines; vendored subsystem READMEs 4 files /
+files / 1,173 lines; `docs/*.md` 8 files /
+3,061 lines; vendored subsystem READMEs 4 files /
 2,684 lines; agent docs `.agents/**/*.md` 8 files
-/ 363 lines; examples 1 file / 38
+/ 369 lines; examples 1 file / 38
 lines. `.github/` files and `LICENSE` are not counted by the metrics script.
 
 Environment and definitions: Windows, Python 3.11.6, PyYAML 6.0.3. Full methodology,
@@ -987,9 +999,11 @@ embedded in every `processing_report.json`. Highlights:
   selectable and covered by config/override tests, but real model runs were not verified.
   The real XTTS run surfaced 8 upstream Whisper-similarity warnings; the engine reports
   them rather than fixing TTS quality.
-- **Windows-only verification.** All tests and real runs were performed on Windows with
-  Python 3.11.6; Linux/macOS behaviour is untested (the CI workflow is configured for
-  Ubuntu but has not run at the time of publication).
+- **Real model runs verified on Windows only.** All real runs (translation, voice, OCR
+  dependency-failure path) and coverage measurement were performed on Windows with Python
+  3.11.6. The 114-test suite and repository/link checks also pass on Linux (GitHub Actions,
+  Ubuntu, Python 3.11.18); real pipeline runs on Linux, macOS, and Windows/Linux differences
+  in the real model stacks are untested.
 - **No lint, type-check, branch-coverage or benchmark tooling.** None of `pytest`,
   `coverage.py`, `ruff`, `mypy` or pre-commit is installed or claimed. Coverage is a
   stdlib `trace` line-coverage estimate.
@@ -1010,7 +1024,7 @@ be inferred from the test suite:
 | Single-command full pipeline (OCR + translation + voice) in one interpreter | **Not run** in the reference environment | Component stages verified separately; automated full-pipeline tests use fake adapters |
 | Real runs in a fresh clone of this repository | **Not repeated** | Automated suite re-run here (114 OK); real-run evidence comes from the same source code with outputs redirected to engine folders |
 | Audio alignment with subtitle timings or video | **Not implemented** | Reports explicitly state `synchronized_with_video: false` |
-| Linux/macOS test execution | **Not verified** | CI workflow added for Python 3.11 on Ubuntu; first run happens after publication |
+| Linux/macOS test execution | Linux: **automated suite + checks pass** (GitHub Actions, Ubuntu, Python 3.11.18, 114 tests, 0 skipped, commit `9434047`). macOS: **not verified**. Real model stages on Linux: **not run** | `.github/workflows/tests.yml`; Ubuntu run `52988221352` |
 | `pip install` / packaging of the project | **Not verified** | Runs from the repository root; `pyproject.toml` is metadata only (not tested for installation) |
 | Lint, static typing, branch coverage, mutation testing | **Not performed** | Stdlib syntax/import checks via tests; approximate line coverage via `trace` |
 | Performance, throughput, memory benchmarks | **Not performed** | Single 2-cue wall-clock observations labelled as measurements, not benchmarks |
@@ -1025,7 +1039,8 @@ architecture. Nothing here is promised or scheduled.
 
 - Add a real-asset CI/manual verification recipe for OCR (with `cv2`, `paddleocr` and
   model assets) and for the other TTS engines (`f5`, `mana`, `vits_fa`).
-- Verify the suite and pipeline on Linux, and confirm the GitHub Actions workflow passes.
+- Run the real pipeline stages (Ollama, XTTS, OCR) on Linux and verify macOS behaviour
+  (the automated suite and checks already pass on Ubuntu in GitHub Actions).
 - Add optional subtitle-timeline-aware audio assembly (padding/trimming/time-stretching)
   as an explicit, opt-in stage — and only then update `audio_timing` fields.
 - Add a bounded concurrency guard or lock file for course directories and consider

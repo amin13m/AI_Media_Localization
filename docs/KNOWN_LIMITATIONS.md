@@ -149,10 +149,11 @@ models, voice files, model assets and Python environments as described in
 - **Engine runtime dependency:** `PyYAML>=6.0` only (everything else is standard library).
   The interpreter running `main.py` must also have the dependencies of each **enabled**
   stage, because adapters run in-process. There is no per-stage interpreter switching.
-- **Not verified on Linux/macOS:** development and all tests were run on Windows with
-  Python 3.11.6. Paths, PowerShell examples and the supporting scripts follow Windows
-  conventions in places; cross-platform behaviour is untested (the code itself uses
-  `pathlib`, `os.replace` and `encoding="utf-8"`).
+- **Real model runs verified on Windows only; macOS untested:** development, real model runs
+  and coverage measurement were performed on Windows with Python 3.11.6. The 114-test suite
+  and repository/link checks also pass on Linux (Ubuntu in GitHub Actions, Python 3.11.18;
+  run `52988221352` on commit `9434047`). Real pipeline stages (Ollama, XTTS, OCR) were not
+  run on Linux, and macOS was not tested at all. Some examples use PowerShell syntax.
 - **Python version:** tested with Python 3.11.6. The code uses 3.10+ syntax (`X | None`,
   dataclass slots are not used). Older Python versions are unsupported.
 - **No packaging/install verification:** the project runs from the repository root
@@ -194,7 +195,8 @@ models, voice files, model assets and Python environments as described in
 | Single-command full pipeline with all stages in one interpreter | **Not executed** in the reference environment (interpreter split; OCR deps missing) |
 | OCR text feeding translation | Not implemented |
 | Video muxing/sync | Not implemented |
-| Cross-platform (Linux/macOS) test run | Not performed |
+| Automated test suite on Linux | **Passed** in GitHub Actions (Ubuntu, Python 3.11.18, 114 tests, 0 skipped); real model stages not run on Linux |
+| macOS test run | Not performed |
 | `pip install` / packaging | Not performed |
 | Lint/type checks (ruff, mypy, flake8) | Not configured or run (tools not installed) |
 | Coverage | Estimated line coverage only (62.1 % via stdlib `trace`); no branch coverage |

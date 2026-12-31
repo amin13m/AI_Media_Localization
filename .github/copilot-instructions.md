@@ -23,5 +23,6 @@ Follow [`AGENTS.md`](../AGENTS.md) and the detailed rules in
 - **Never commit** secrets, `.env`, outputs, logs, models, media, environments, caches or
   runtime agent state. Preserve `AGENTS.md`, `.agents/`, `.github/`.
 - **Honest reporting:** distinguish verified real runs, tests with fakes, and unverified
-  areas (real OCR success, real `f5`/`mana`/`vits_fa` TTS, cross-platform runs); see
-  `docs/KNOWN_LIMITATIONS.md`.
+  areas (real OCR success, real `f5`/`mana`/`vits_fa` TTS, real model runs on Linux/macOS,
+  macOS runs at all); see `docs/KNOWN_LIMITATIONS.md`. The automated suite and repo checks
+  pass on Windows and on Ubuntu in GitHub Actions.
